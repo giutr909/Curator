@@ -1,88 +1,178 @@
-# Curator
+<p align="center">
+  <img src="src/curator/assets/curator.png" width="88" alt="Curator">
+</p>
 
-🇧🇷 [Português](README.pt-BR.md) · 🇺🇸 English · 🇪🇸 [Español](README.es.md)
+<h1 align="center">Curator</h1>
 
-**Audio library analyser, duplicate finder and organiser.** Free software (GPL-3.0-or-later), built for Windows x64 first and designed to be ported to Linux and macOS.
+<p align="center">
+  <strong>Offline-first audio library analyser, 4-level duplicate finder, fake lossless detector and folder organiser.</strong><br>
+  Free software (GPL-3.0-or-later) for Windows x64, designed for Linux and macOS.
+</p>
 
-Curator reads every track in your library — metadata, duration, technical quality, waveform, size, cover art and an acoustic fingerprint — and uses that to find duplicates, triplicates and so on, even across different formats, bitrates or tags. It also checks the data against public online sources and reorganises folders the way you define. **Nothing is moved, deleted or rewritten without your consent at that moment.**
+<p align="center">
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <strong>English</strong> ·
+  <a href="README.es.md">Español</a>
+</p>
 
-![Curator](docs/images/en/library.png)
+<p align="center">
+  <strong>Documentation:</strong>
+  <a href="docs/en/MANUAL.md">User manual</a> ·
+  <a href="docs/en/SECURITY.md">Security</a> ·
+  <a href="docs/en/DATA_FORMAT.md">Data format</a> ·
+  <a href="docs/en/ARCHITECTURE.md">Architecture</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-## Features
+![Curator — Library view with waveform, detail panel and shared player](docs/images/en/library.png)
 
-**Analysis**
-- All common formats: MP3, FLAC, ALAC/AAC/M4A, Ogg Vorbis, Opus, WMA, WAV, AIFF, APE, WavPack, Musepack, DSF/DFF, TTA and more (through FFmpeg when needed).
-- Metadata (every tag, including cover art), codec, container, bitrate, sample rate, bit depth, channels, duration and size.
-- Waveform, file hash, decoded-audio hash (ignores tags) and acoustic fingerprint.
-- Detection of fake lossless files (FLAC/WAV made from MP3/AAC) by spectral analysis, with a plain explanation of the result and a **spectrogram**.
-- Detailed waveform (peak + RMS) and a built-in **player** on every tab except Settings: Space to play/pause, timeline and waveform seeking, playback follows the selected track, so versions can be compared by ear from any list.
-- **Search, filters and sorting**: `field:value` search syntax (`genre:rock year:>=2000 format:flac`), filter chips for any field (format, sample rate, codec, bit depth, genre, artist, year, status, custom tags…), ascending/descending sorting on any column.
-- **Expanded list view** (F11) showing only the list and the player; **light and dark themes** (or follow Windows).
-- **Automatic detection** of files added to or removed from the library folders.
-- History of **damaged** or truncated files (shown **in red** in the list); **pause** the analysis; **high performance** mode; the list updates during analysis without moving the view; keeps running in the notification area when closed.
-- Full **properties** and a **metadata editor** (one or many tracks, custom fields, cover, fill from the internet).
-- Quality score from 0 to 100 for every track — the formula is documented in the manual.
-- Incremental analysis: only changed files are processed again. Whole folders, several folders or single files.
-- Crash protection: results saved continuously, resumable analysis, daily catalogue backup.
+> **Nothing changes on disk without your consent.** Every action — organising, moving, copying, quarantining, sending to the Recycle Bin, deleting or rewriting tags — first produces a reviewable plan and then asks for your confirmation with the full list of affected files, including companion files (covers, `.lrc`, `.cue`, `.txt`) and empty folders to be removed. There is no option to skip it, not even on the command line.
 
-**Duplicates** — in batch (whole library) or individually (selected tracks), on four levels:
-1. identical file; 2. identical audio with different tags; 3. same recording in another encoding (fingerprint); 4. similar metadata (no acoustic confirmation).
+> **Version 1.0.0 — first stable release.** Full security hardening: imported settings never overwrite local executable paths (`ffmpeg`, `ffprobe`, `fpcalc`) or the deletion PIN; track tags and online snippets are strictly HTML-escaped and external/UNC resource loading is blocked; imported libraries reject URLs/protocols and FFmpeg/ffprobe are locked to local protocols; confirmation is complete in both GUI and CLI. See the [CHANGELOG](CHANGELOG.md).
 
-Listen to any copy straight from the list and decide one by one or in batches (select all, only kept, only to remove). The best copy of each group is suggested as the keeper (configurable preference order, including the **spectral cut-off**). Copies that complete **another album** or another **official release** of the artist are kept. The others can go to a **duplicates folder**, to the **Recycle Bin** or, if you want, be deleted permanently.
+Curator has two parts:
 
-**Organisation**
-- **Automatic**: choose the scope (library, folder, tracks) and a cataloguing standard — artist/album, artist/year, genre/subgenre, initial, album, year or your own pattern (`{albumartist}/{album} ({year})/{track:02} - {title}`).
-- **Diagnosis**: a 0–100 score and a list of what does not follow the standard (paths, split albums, artist spellings, inconsistent years/genres, unmarked compilations…), with a fix plan.
-- **Manual**: move or copy one folder to another.
-- Separate pattern for compilations.
-- **Misplaced**: finds tracks whose artist, album, year, genre or subgenre does not match their folder and proposes the right place.
-- Move or copy; covers, cue sheets and lyrics travel with the album.
-- Full preview, per-item selection, history and **undo**.
+- a **desktop application** (`Curator.exe`) with a shared player on every tab, waveform, whole-file spectrogram, 4-level duplicate finder, folder organiser, library diagnosis and optional online metadata check;
+- a **command-line tool** (`curator-cli.exe`) for batch scanning, duplicate reports, diagnosis, plan generation, confirmed execution and undo.
 
-**Online check** (off until you enable it) — for the whole library, one folder (with or without sub-folders) or the selected tracks
-- MusicBrainz, AcoustID (fingerprint recognition), Cover Art Archive, Discogs and Wikipedia.
-- Two simple steps: choose what to check, then review and write. Empty fields are always listed (as *missing* or *not found*), suggestions can be edited before writing, and the table shows the new values after writing.
-- Shows the local value next to what each source says, with the level of agreement; only what you tick is written. Genre falls back to MusicBrainz recording, album and artist genres.
-- Local cache; each service's rate limits are respected.
+## Overview
 
-> **Shazam:** commercial song-recognition services of that kind offer no public, open API, so Curator uses AcoustID (Chromaprint), which is open and does the same job.
+| | |
+|---|---|
+| **Analysis** | Tags (all fields + embedded cover), codec, container, bitrate, sample rate, bit depth, channels, duration, size, peak+RMS waveform, file hash, decoded-audio hash, acoustic fingerprint (`chroma32` / Chromaprint), 0–100 quality score |
+| **Audio formats** | MP3, FLAC, ALAC/AAC/M4A, Ogg Vorbis, Opus, WMA/WMA Lossless, WAV, AIFF, APE, WavPack, Musepack, DSD (`DSF`/`DFF`), TTA, TAK, AC-3, DTS, PCM and more (bundled **FFmpeg 9.1**) |
+| **Fake lossless** | Spectral cut-off and steepness analysis flags lossy-sourced FLAC/WAV files with a plain-language explanation and a constant-memory whole-file spectrogram |
+| **Duplicates** | 4 levels: 1. identical file · 2. identical decoded audio · 3. acoustic fingerprint · 4. similar metadata. Configurable keeper order, album-completeness protection, batch decisions, duplicates folder / Recycle Bin / permanent delete |
+| **Organisation** | Automatic (presets or custom pattern, separate compilation pattern), misplaced track detection, 0–100 library diagnosis with fix plans, manual folder move/copy, companion files, empty-folder cleanup, full history and undo |
+| **Online check** | Off by default. MusicBrainz, AcoustID (`fpcalc 1.6.2`), Cover Art Archive, Discogs and Wikipedia — two-step review, editable suggestions, local SQLite cache, HTTPS-only to trusted hosts |
+| **Safety** | Mandatory confirmation (GUI & CLI), 4-digit deletion PIN (PBKDF2-SHA256), DPAPI-encrypted API keys, incremental saves every 0.5 s, resumable scans, daily catalogue backups |
+| **Open data** | Local SQLite catalogue (WAL), documented JSON (`curator-library` with JSON Schema in [`schemas/`](schemas/)), plans (`curator-plan`), settings JSON and spreadsheet CSV |
+| **Platforms** | **Windows 10/11 x64** (installer & portable with bundled FFmpeg/fpcalc) · **Linux** and **macOS** run from source (`PySide6` + system FFmpeg/fpcalc); native packages planned |
+| **UI languages** | Português (Brasil) · English · Español |
+| **Licence** | [GPL-3.0-or-later](LICENSE) · [Terms of use](TERMS_OF_USE.md) |
 
-**Open, structured data**
-- SQLite catalogue; export/import as **documented JSON** (`curator-library`, JSON Schema in [`schemas/`](schemas/)), CSV for spreadsheets, operation plans as JSON and settings as JSON.
-- Everything configurable in the interface or in the JSON settings editor.
+## Screenshots
 
-## Installation
+Version 1.0.0, interface in English (Portuguese and Spanish are also available in *Settings → Language*).
 
-Download `Curator-<version>-win64-setup.exe` from [Releases](https://github.com/giutr909/Curator/releases). A portable `Curator-<version>-win64-portable.zip` is also available (no installation; data stays in the program folder). The installer shows the licence and terms of use and runs in Portuguese, English or Spanish.
+| Light mode | Dark mode |
+|---|---|
+| ![Library, light mode](docs/images/en/library.png) | ![Library, dark mode](docs/images/en/library_dark.png) |
 
-The installer ships **FFmpeg 9.1** (every audio decoder: MP3, AAC, ALAC, FLAC, Vorbis, Opus, WMA/WMA Lossless, APE, WavPack, Musepack, DSD, TTA, TAK, AC-3/E-AC-3, DTS, TrueHD/MLP, Speex, AMR, PCM…) and **fpcalc 1.6.2** (Chromaprint, used by AcoustID). Nothing else needs to be installed.
+| Search syntax & filter chips | Whole-file spectrogram |
+|---|---|
+| ![Search and filter chips](docs/images/en/library_filters.png) | ![Whole-file spectrogram](docs/images/en/library_spectrogram.png) |
 
-## Quick start
+| Fake lossless check | 4-level duplicate finder |
+|---|---|
+| ![Fake lossless check](docs/images/en/lossy_check.png) | ![Duplicate finder](docs/images/en/duplicates.png) |
+
+| Library diagnosis (0–100 score) | Automatic organisation |
+|---|---|
+| ![Library diagnosis](docs/images/en/organize_diagnosis.png) | ![Automatic organisation](docs/images/en/organize_auto.png) |
+
+| Mandatory confirmation & deletion PIN | Two-step online check (opt-in) |
+|---|---|
+| ![Confirmation dialog with PIN](docs/images/en/confirm.png) | ![Online metadata check](docs/images/en/online.png) |
+
+<details>
+<summary>More screenshots (metadata editor, misplaced tracks, manual move, properties, issues, settings)</summary>
+
+| Batch metadata & cover editor | Full track properties |
+|---|---|
+| ![Metadata editor](docs/images/en/metadata.png) | ![Track properties](docs/images/en/properties.png) |
+
+| Misplaced tracks | Manual folder move |
+|---|---|
+| ![Misplaced tracks](docs/images/en/organize_misplaced.png) | ![Manual folder move](docs/images/en/organize_manual.png) |
+
+| Damaged & unreadable files | Settings & online privacy |
+|---|---|
+| ![Issues tab](docs/images/en/issues.png) | ![Settings](docs/images/en/settings.png) |
+
+</details>
+
+## Features in detail
+
+**Analysis & playback**
+- **Shared player** on every tab except Settings: Space to play/pause, timeline and waveform seeking, playback follows the selected track so versions can be compared by ear from any list.
+- **Search, filters and sorting:** `field:value` syntax (`genre:rock year:>=2000 format:flac`), filter chips for any field, status or custom tag, ascending/descending sorting on every column (blanks always last), expanded list view (`F11`).
+- **Automatic watcher:** detects files added to or removed from library folders (local, external or network drives) and analyses only changed files incrementally.
+- **Damaged file tracking:** truncated or corrupt audio files are highlighted in red and logged in **Issues**; files that crash the decoder twice are skipped automatically instead of blocking a scan.
+
+**Duplicates & organisation**
+- **Keeper rules:** configurable preference order (lossless, spectral cut-off, bitrate, sample rate, bit depth, tags, cover, path length, quality, newest/oldest). Copies that complete another album or official release are preserved automatically.
+- **Organise modes:** *Automatic* (scope + preset or custom pattern), *Misplaced* (artist, album, year, genre, subgenre), *Diagnosis* (0–100 score with one-click fix plans) and *Manual* (folder-to-folder move/copy).
+- **Undoable history:** every applied plan is recorded as a batch in **History**; moves, copies and tag edits can be reversed with the same confirmation flow.
+
+**Online check (opt-in)**
+- Disabled until enabled in *Settings → Online*. Queries MusicBrainz, AcoustID, Cover Art Archive, Discogs and Wikipedia, showing local values alongside online candidates and source agreement.
+- *Note on Shazam:* commercial recognition services offer no public open API, so Curator uses **AcoustID (Chromaprint)**, which is open and does the same job.
+
+## Privacy & security
+
+Curator runs locally on your computer with **no server, no accounts and no telemetry**.
+
+- **Offline by default:** nothing leaves your computer until you explicitly enable online lookups. When enabled, only HTTPS connections to a fixed allow-list of trusted hosts (`musicbrainz.org`, `acoustid.org`, `discogs.com`, `coverartarchive.org`, `archive.org`, `wikipedia.org`, `wikimedia.org`) are permitted, with response size limits and no personal data sent.
+- **Local-only decoding:** FFmpeg and ffprobe accept real local files only and run with `-protocol_whitelist file,pipe` / `file`, preventing any network access even from imported libraries or crafted files.
+- **Protected secrets & PIN:** optional AcoustID/Discogs keys are encrypted on disk via Windows DPAPI and redacted from logs; the 4-digit deletion PIN is stored only as a salted PBKDF2-SHA256 hash; neither keys, PIN settings nor local executable paths are exported or overwritten by imported settings.
+- **Safe HTML rendering:** all tags, filenames and online snippets are HTML-escaped, links allow only `http://`/`https://`, and the detail panel blocks external and SMB/UNC resource loading.
+
+Full security model: [docs/en/SECURITY.md](docs/en/SECURITY.md) · Reporting a vulnerability: [SECURITY.md](SECURITY.md)
+
+## Platforms & installation
+
+### Windows 10 / 11 (x64)
+Download from [Releases](https://github.com/giutr909/Curator/releases):
+
+- **Installer:** `Curator-1.0.0-win64-setup.exe` — installs Curator in Portuguese, English or Spanish.
+- **Portable:** `Curator-1.0.0-win64-portable.zip` — no installation needed; extract and run `Curator.exe` (settings, catalogue and logs stay in `./data` next to the executable).
+
+Both packages ship **FFmpeg 9.1** and **fpcalc 1.6.2** (SHA-256 verified during build). Nothing else needs to be installed.
+
+### Linux & macOS
+The core (`src/curator/core/`) and Qt 6 interface (`PySide6`) are cross-platform and run from source on Linux (Ubuntu/Debian and derivatives) and macOS with Python 3.11+ and system `ffmpeg` / `chromaprint` (`fpcalc`). Native packages (`.deb` / AppImage / `.dmg`) are planned.
+
+## Quick start & command line
 
 1. **Library** › *Add folder…* › *Analyse library*.
 2. **Duplicates** › *Find in the whole library* › review › *Move marked to duplicates folder…*.
-3. **Organise** › *Automatic* (scope and cataloguing standard) or *Diagnosis* › *Build plan* › untick what you don't want › *Run ticked operations…*.
+3. **Organise** › *Automatic* or *Diagnosis* › *Build plan* › untick what you want to skip › *Run ticked operations…*.
 4. **History** › select a batch › *Undo batch…* if needed.
 
-Command line: `curator-cli scan D:\Music`, `curator-cli dupes --plan plan.json`, `curator-cli apply plan.json` (always asks for a typed confirmation).
+```powershell
+curator-cli scan "D:\Music"
+curator-cli dupes --plan dupes.json
+curator-cli diagnose --fix all --plan fix.json
+curator-cli organize --in-place --group-by artist --plan org.json
+curator-cli apply org.json        # lists every operation and requires typed confirmation
+curator-cli history
+curator-cli undo <batch-id>
+curator-cli pin
+```
 
-**User manual (with screenshots): [docs/en/MANUAL.md](docs/en/MANUAL.md)** · Data format: [docs/en/DATA_FORMAT.md](docs/en/DATA_FORMAT.md) · Architecture: [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md) · Security: [docs/en/SECURITY.md](docs/en/SECURITY.md)
+## Build from source
 
-## Building from source
-
-Requires Python 3.11+ (64-bit).
+Requirements: Python 3.11+ (64-bit).
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip install -e .[dev]
-.venv\Scripts\python -m curator          # GUI
-python scripts\build.py                  # executable (PyInstaller) + installer (Inno Setup 6)
+.venv\Scripts\python -m curator          # desktop app
+.venv\Scripts\python -m pytest           # test suite
+.venv\Scripts\python scripts\build.py    # PyInstaller bundle + portable zip + Inno Setup installer
 ```
 
-## Why Python
+## Documentation
 
-Curator's job is reading many tag formats, storing and querying structured data, and signal analysis. Python has the most complete tag library (mutagen), NumPy for audio analysis, built-in SQLite and Qt (PySide6) for a native cross-platform interface — which also makes the Linux and macOS ports straightforward.
+- User manual (with screenshots): [English](docs/en/MANUAL.md) · [Português](docs/pt-BR/MANUAL.md) · [Español](docs/es/MANUAL.md)
+- Security: [English](docs/en/SECURITY.md) · [Português](docs/pt-BR/SEGURANCA.md) · [Español](docs/es/SEGURIDAD.md)
+- Data formats & JSON Schema: [English](docs/en/DATA_FORMAT.md) · [Português](docs/pt-BR/FORMATO_DE_DADOS.md) · [Español](docs/es/FORMATO_DE_DATOS.md) · [`schemas/`](schemas/)
+- Architecture: [English](docs/en/ARCHITECTURE.md) · [Português](docs/pt-BR/ARQUITETURA.md) · [Español](docs/es/ARQUITECTURA.md)
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Terms of use](TERMS_OF_USE.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
 
 ## Licence
 
-[GPL-3.0-or-later](LICENSE). Terms of use and privacy: [TERMS_OF_USE.md](TERMS_OF_USE.md). Third-party components: [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+Copyright © the Curator contributors.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY. See [LICENSE](LICENSE).
