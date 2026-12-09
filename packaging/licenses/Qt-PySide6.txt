@@ -1,0 +1,8 @@
+Qt 6 and PySide6 (Qt for Python) are used under the GNU Lesser General Public
+License v3.0 (LGPL-3.0-only; see LGPL-3.0.txt and, for the GPL text it refers
+to, LICENSE.txt in the installation folder).
+
+The Qt and PySide6 libraries are shipped unmodified as separate DLL/PYD files
+in the "_internal" folder and can be replaced by compatible versions.
+Source code: https://download.qt.io/official_releases/QtForPython/ and
+https://code.qt.io/

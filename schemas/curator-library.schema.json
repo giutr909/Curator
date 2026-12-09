@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/giutr909/Curator/schemas/curator-library.schema.json",
+  "title": "Curator library document",
+  "type": "object",
+  "required": ["format", "version", "tracks"],
+  "properties": {
+    "format": { "const": "curator-library" },
+    "version": { "type": "integer", "minimum": 1 },
+    "generator": { "type": "string" },
+    "exported_at": { "type": "string" },
+    "track_count": { "type": "integer" },
+    "tracks": { "type": "array", "items": { "$ref": "#/$defs/track" } }
+  },
+  "$defs": {
+    "nstr": { "type": ["string", "null"] },
+    "nint": { "type": ["integer", "null"] },
+    "nnum": { "type": ["number", "null"] },
+    "track": {
+      "type": "object",
+      "required": ["file"],
+      "properties": {
+        "file": {
+          "type": "object",
+          "required": ["path"],
+          "properties": {
+            "path": { "type": "string", "description": "Absolute path when exported" },
+            "folder": { "$ref": "#/$defs/nstr" },
+            "filename": { "$ref": "#/$defs/nstr" },
+            "ext": { "$ref": "#/$defs/nstr" },
+            "size": { "$ref": "#/$defs/nint", "description": "Bytes" },
+            "mtime": { "$ref": "#/$defs/nnum", "description": "Unix time" },
+            "file_hash": { "$ref": "#/$defs/nstr", "description": "BLAKE2b-160 of the whole file" }
+          }
+        },
+        "audio": {
+          "type": "object",
+          "properties": {
+            "container": { "$ref": "#/$defs/nstr" },
+            "codec": { "$ref": "#/$defs/nstr" },
+            "lossless": { "$ref": "#/$defs/nint" },
+            "bitrate": { "$ref": "#/$defs/nint", "description": "bits per second" },
+            "sample_rate": { "$ref": "#/$defs/nint" },
+            "bit_depth": { "$ref": "#/$defs/nint" },
+            "channels": { "$ref": "#/$defs/nint" },
+            "duration": { "$ref": "#/$defs/nnum", "description": "seconds" },
+            "audio_hash": { "$ref": "#/$defs/nstr", "description": "Hash of decoded audio: 'flacmd5:', 'pcm:' or 'dec:' prefix" }
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "title": { "$ref": "#/$defs/nstr" },
+            "artist": { "$ref": "#/$defs/nstr" },
+            "albumartist": { "$ref": "#/$defs/nstr" },
+            "album": { "$ref": "#/$defs/nstr" },
+            "genre": { "$ref": "#/$defs/nstr" },
+            "year": { "$ref": "#/$defs/nint" },
+            "track_no": { "$ref": "#/$defs/nint" },
+            "track_total": { "$ref": "#/$defs/nint" },
+            "disc_no": { "$ref": "#/$defs/nint" },
+            "disc_total": { "$ref": "#/$defs/nint" },
+            "compilation": { "$ref": "#/$defs/nint" },
+            "isrc": { "$ref": "#/$defs/nstr" },
+            "mb_recording_id": { "$ref": "#/$defs/nstr" },
+            "mb_release_id": { "$ref": "#/$defs/nstr" },
+            "has_cover": { "$ref": "#/$defs/nint" },
+            "cover_hash": { "$ref": "#/$defs/nstr" }
+          }
+        },
+        "analysis": {
+          "type": "object",
+          "properties": {
+            "fingerprint": { "$ref": "#/$defs/nstr", "description": "Base64 of little-endian uint32 sub-fingerprints" },
+            "fingerprint_kind": { "enum": ["chromaprint", "chroma32", null] },
+            "spectral_cutoff_hz": { "$ref": "#/$defs/nnum" },
+            "suspect_lossy": { "$ref": "#/$defs/nint" },
+            "quality_score": { "$ref": "#/$defs/nnum" },
+            "scanned_at": { "$ref": "#/$defs/nnum" },
+            "error": { "$ref": "#/$defs/nstr" },
+            "waveform": { "type": ["array", "null"], "items": { "type": "number" } }
+          }
+        },
+        "tags": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Every tag found, lower-case keys" },
+        "online": { "type": "object", "description": "Last answer of each online source, keyed by source name" }
+      }
+    }
+  }
+}

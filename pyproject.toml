@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=84.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "curator"
+version = "1.0.0"
+description = "Audio library analyser, duplicate finder and organiser"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+authors = [{ name = "Curator contributors" }]
+dependencies = [
+  "mutagen>=1.47",
+  "numpy>=1.26",
+  "requests>=2.31",
+  "send2trash>=1.8",
+  "platformdirs>=4.0",
+  "PySide6>=6.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyinstaller>=6.5"]
+
+[project.scripts]
+curator-cli = "curator.cli:main"
+
+[project.gui-scripts]
+curator = "curator.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+curator = ["i18n/*.json", "assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
