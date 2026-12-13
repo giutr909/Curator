@@ -75,7 +75,7 @@ class SpectrogramView(QWidget):
         self._path: str | None = None
         self._wanted: tuple | None = None
         self._scaled: QPixmap | None = None
-        self.setMinimumHeight(220)
+        self.setMinimumHeight(120)     # small windows must still fit the Library page
         self.setMouseTracking(True)
 
     # ---- data -----------------------------------------------------------

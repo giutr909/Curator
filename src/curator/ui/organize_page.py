@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 from curator.core import exchange, organizer
 from curator.core.organizer import Plan, Scope
 from curator.i18n import tr
-from curator.ui.common import GripSplitter, Task, error, info, open_in_explorer, polish_view
+from curator.ui.common import FitTabs, GripSplitter, Task, error, info, open_in_explorer, polish_view
 from curator.ui.dialogs import ScopeWidget
 from curator.ui.pages import Context, _btn, run_plan
 
@@ -121,11 +121,13 @@ class OrganizePage(QWidget):
         self.diagnosis: organizer.Diagnosis | None = None
         lay = QVBoxLayout(self)
         split = GripSplitter(Qt.Vertical)
-        self.modes = QTabWidget()
-        self.modes.addTab(self._auto_tab(), tr("organize.mode_auto"))
-        self.modes.addTab(self._misplaced_tab(), tr("organize.mode_misplaced"))
-        self.modes.addTab(self._diagnosis_tab(), tr("organize.mode_diagnosis"))
-        self.modes.addTab(self._manual_tab(), tr("organize.mode_manual"))
+        # each mode scrolls when squeezed and takes no more height than it uses,
+        # so the splitter and a growing window give the room to the plan table
+        self.modes = FitTabs()
+        self.modes.add_page(self._auto_tab(), tr("organize.mode_auto"))
+        self.modes.add_page(self._misplaced_tab(), tr("organize.mode_misplaced"))
+        self.modes.add_page(self._diagnosis_tab(), tr("organize.mode_diagnosis"), fit=False)   # its tree uses any room
+        self.modes.add_page(self._manual_tab(), tr("organize.mode_manual"))
         split.addWidget(self.modes)
 
         planw = QWidget()
@@ -169,6 +171,8 @@ class OrganizePage(QWidget):
         act.addWidget(self.apply_btn)
         pl.addLayout(act)
         split.addWidget(planw)
+        split.setStretchFactor(0, 0)
+        split.setStretchFactor(1, 1)
         split.setSizes([400, 360])
         lay.addWidget(split, 1)
         if ctx.settings.get("ui.organize_expanded"):

@@ -44,7 +44,7 @@ Estas carpetas están protegidas por los permisos normales de Windows: otros usu
 
 La única información sensible que guarda Curator son las claves opcionales de **AcoustID** y **Discogs**.
 
-- **Cifradas en disco.** En Windows, las claves se escriben en `settings.json` cifradas con DPAPI, ligada a su cuenta de Windows. Copiado a otro usuario u otra computadora, el archivo no revela las claves: allí simplemente aparecen vacías. En memoria, mientras el programa se ejecuta, están en texto normal; por eso el editor JSON de Ajustes las muestra.
+- **Cifradas en disco.** En Windows, las claves se escriben en `settings.json` cifradas con DPAPI, ligada a su cuenta de Windows. Copiado a otro usuario u otra computadora, el archivo no revela las claves: allí simplemente aparecen vacías. En memoria, mientras el programa se ejecuta, están en texto normal; por eso los campos de Ajustes pueden mostrarlas.
 - **Fuera de los registros.** Antes de escribir cualquier error en `curator.log`, el texto pasa por una limpieza que sustituye las claves conocidas y parámetros como `token=`, `client=`, `key=` y `Authorization:` por `***`. Los mensajes de error de las consultas en línea pasan por la misma limpieza.
 - **Fuera de la URL cuando es posible.** El token de Discogs va en la cabecera `Authorization`, no en la dirección. La clave de AcoustID debe ir en la URL, como exige el servicio; no entra en la clave de la caché y se elimina de cualquier error.
 - **Exportación.** Exportar los ajustes deja las claves en blanco, salvo que usted pida incluirlas. Importar ajustes nunca borra las claves que ya tiene.

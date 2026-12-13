@@ -44,7 +44,7 @@ These folders are protected by normal Windows permissions: other users of the co
 
 The only sensitive information Curator keeps is the optional **AcoustID** and **Discogs** keys.
 
-- **Encrypted on disk.** On Windows the keys are written to `settings.json` encrypted with DPAPI, tied to your Windows account. Copied to another user or computer, the file does not reveal them: there they simply read as empty. In memory, while the program runs, they are plain text; that is why the JSON editor in Settings shows them.
+- **Encrypted on disk.** On Windows the keys are written to `settings.json` encrypted with DPAPI, tied to your Windows account. Copied to another user or computer, the file does not reveal them: there they simply read as empty. In memory, while the program runs, they are plain text; that is why the Settings fields can show them.
 - **Kept out of logs.** Before any error is written to `curator.log`, the text is cleaned: known keys and parameters such as `token=`, `client=`, `key=` and `Authorization:` are replaced by `***`. Error messages from online lookups go through the same cleaning.
 - **Kept out of URLs where possible.** The Discogs token goes in the `Authorization` header, not the address. The AcoustID key must go in the URL, as the service requires; it is left out of the cache key and removed from any error.
 - **Export.** Exporting settings blanks the keys unless you ask to include them. Importing settings never erases the keys you already have.

@@ -2,6 +2,23 @@
 
 🇧🇷 Registro de alterações · 🇺🇸 Changelog · 🇪🇸 Registro de cambios
 
+## 1.0.1 — 2026-12-13
+
+**pt-BR**
+- Redimensionar a janela não deixa mais a interface bagunçada: os painéis de cima de **Organizar** e **Conferência online** rolam quando ficam pequenos, em vez de espremer os controles, e a janela pode ficar mais baixa (o espectrograma pede menos altura mínima).
+- O divisor entre as áreas não cria mais espaço vazio em cima: o painel de cima nunca fica maior que o seu conteúdo, então arrastar o divisor (ou aumentar a janela) dá o espaço à tabela de baixo. Em *Diagnóstico*, cuja árvore aproveita qualquer altura, o painel continua livre.
+- Removida a aba **Todas as configurações (JSON)**. As opções que só existiam nela agora estão no formulário: extensões de áudio, padrões de exclusão, tamanho máximo de nomes, tabela de substituição de caracteres e tempo limite das consultas online.
+
+**en**
+- Resizing the window no longer garbles the interface: the top panels of **Organise** and **Online check** scroll when squeezed instead of crushing their controls, and the window can be made shorter (the spectrogram needs less minimum height).
+- The splitter between areas no longer adds empty space at the top: the top panel never grows taller than its content, so dragging the splitter (or enlarging the window) gives the room to the table below. *Diagnosis*, whose tree uses any height, stays unrestricted.
+- Removed the **All settings (JSON)** tab. The options that only existed there are now in the form: audio extensions, exclusion patterns, maximum name length, character replacement table and online request timeout.
+
+**es**
+- Redimensionar la ventana ya no desordena la interfaz: los paneles superiores de **Organizar** y **Consulta en línea** se desplazan cuando quedan pequeños en lugar de aplastar sus controles, y la ventana puede ser más baja (el espectrograma pide menos altura mínima).
+- El divisor entre áreas ya no crea espacio vacío arriba: el panel superior nunca crece más que su contenido, así que arrastrar el divisor (o agrandar la ventana) da el espacio a la tabla de abajo. *Diagnóstico*, cuyo árbol aprovecha cualquier altura, sigue sin límite.
+- Se eliminó la pestaña **Todos los ajustes (JSON)**. Las opciones que solo existían allí ahora están en el formulario: extensiones de audio, patrones de exclusión, longitud máxima de nombres, tabla de sustitución de caracteres y tiempo de espera de las consultas en línea.
+
 ## 1.0.0 — 2026-12-09
 
 **pt-BR**

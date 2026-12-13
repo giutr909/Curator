@@ -1,6 +1,6 @@
 """Curator: audio library analyser, duplicate finder and organiser."""
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 APP_NAME = "Curator"
 APP_ID = "curator"
 # Identifies the application (never the user) to online services.

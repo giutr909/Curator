@@ -1,21 +1,70 @@
-"""Settings page: common options as a form, every option in the JSON editor."""
+"""Settings page: every option as a form."""
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
-    QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QTabWidget, QVBoxLayout,
-    QWidget,
+    QAbstractItemView, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QPushButton, QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem,
+    QVBoxLayout, QWidget,
 )
 
 from curator.core import exchange
 from curator.core.paths import find_tool
 from curator.i18n import LANGUAGES, tr
 from curator.ui.common import error, info
+
+
+class ReplaceTable(QWidget):
+    """Edits ``organize.replace_chars``: character → replacement, one per row."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.table = QTableWidget(0, 2)
+        self.table.setHorizontalHeaderLabels([tr("settings.replace_char"), tr("settings.replace_with")])
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setMinimumHeight(140)
+        self.table.setMaximumHeight(220)
+        lay.addWidget(self.table)
+        row = QHBoxLayout()
+        add = QPushButton(tr("settings.replace_add"))
+        add.clicked.connect(lambda: self._add_row("", ""))
+        row.addWidget(add)
+        rem = QPushButton(tr("settings.replace_remove"))
+        rem.clicked.connect(self._remove_rows)
+        row.addWidget(rem)
+        row.addStretch(1)
+        lay.addLayout(row)
+
+    def _add_row(self, bad: str, good: str):
+        r = self.table.rowCount()
+        self.table.insertRow(r)
+        self.table.setItem(r, 0, QTableWidgetItem(bad))
+        self.table.setItem(r, 1, QTableWidgetItem(good))
+
+    def _remove_rows(self):
+        for r in sorted({i.row() for i in self.table.selectedIndexes()}, reverse=True):
+            self.table.removeRow(r)
+
+    def set_value(self, value) -> None:
+        self.table.setRowCount(0)
+        for bad, good in (value or {}).items():
+            self._add_row(str(bad), str(good))
+
+    def value(self) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for r in range(self.table.rowCount()):
+            bad = self.table.item(r, 0).text() if self.table.item(r, 0) else ""
+            good = self.table.item(r, 1).text() if self.table.item(r, 1) else ""
+            if bad:
+                out[bad] = good
+        return out
 
 
 class SettingsPage(QWidget):
@@ -25,9 +74,6 @@ class SettingsPage(QWidget):
         self.on_saved = on_saved
         self.fields: dict[str, QWidget] = {}
         lay = QVBoxLayout(self)
-        tabs = QTabWidget()
-        lay.addWidget(tabs, 1)
-
         form_host = QWidget()
         fl = QVBoxLayout(form_host)
         fl.addWidget(self._general())
@@ -41,16 +87,7 @@ class SettingsPage(QWidget):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(form_host)
-        tabs.addTab(scroll, tr("settings.common"))
-
-        adv = QWidget()
-        al = QVBoxLayout(adv)
-        al.addWidget(QLabel(tr("settings.advanced_note")))
-        self.json = QPlainTextEdit()
-        al.addWidget(self.json, 1)
-        tabs.addTab(adv, tr("settings.advanced"))
-        tabs.currentChanged.connect(self._tab_changed)
-        self.tabs = tabs
+        lay.addWidget(scroll, 1)
 
         bar = QHBoxLayout()
         b = QPushButton(tr("settings.export"))
@@ -129,6 +166,8 @@ class SettingsPage(QWidget):
         wi.setRange(5, 3600)
         wi.setSuffix(" s")
         self._add(f, "library.watch_interval_s", wi)
+        self._add(f, "library.extensions", QLineEdit())
+        self._add(f, "library.exclude_patterns", QLineEdit())
         return g
 
     def _analysis(self):
@@ -179,6 +218,10 @@ class SettingsPage(QWidget):
         self._add(f, "organize.unknown_value", QLineEdit())
         self._add(f, "organize.move_companions", QCheckBox())
         self._add(f, "organize.remove_empty_folders", QCheckBox())
+        mc = QSpinBox()
+        mc.setRange(20, 255)
+        self._add(f, "organize.max_component_length", mc)
+        self._add(f, "organize.replace_chars", ReplaceTable())
         f.addRow("", QLabel(tr("organize.pattern_help")))
         return g
 
@@ -201,6 +244,10 @@ class SettingsPage(QWidget):
         sp = QSpinBox()
         sp.setRange(0, 365)
         self._add(f, "online.cache_days", sp)
+        to = QSpinBox()
+        to.setRange(3, 120)
+        to.setSuffix(" s")
+        self._add(f, "online.timeout_s", to)
         return g
 
     def _security(self):
@@ -244,7 +291,6 @@ class SettingsPage(QWidget):
         from curator.core import pin
         if PinDialog(self.ctx.settings, self, first=not pin.is_set(self.ctx.settings)).exec():
             self._pin_state()
-            self.json.setPlainText(json.dumps(self.ctx.settings.data, indent=2, ensure_ascii=False))
 
     def _open_backups(self):
         from curator.core import safety
@@ -270,7 +316,9 @@ class SettingsPage(QWidget):
         s = self.ctx.settings
         for key, w in self.fields.items():
             v = s.get(key)
-            if isinstance(w, QCheckBox):
+            if isinstance(w, ReplaceTable):
+                w.set_value(v)
+            elif isinstance(w, QCheckBox):
                 w.setChecked(bool(v))
             elif isinstance(w, QComboBox):
                 w.setCurrentIndex(max(0, w.findData(v if v is not None else "")))
@@ -278,12 +326,13 @@ class SettingsPage(QWidget):
                 w.setValue(v or 0)
             elif isinstance(w, QLineEdit):
                 w.setText(", ".join(v) if isinstance(v, list) else str(v or ""))
-        self.json.setPlainText(json.dumps(s.data, indent=2, ensure_ascii=False))
 
     def _from_form(self):
         s = self.ctx.settings
         for key, w in self.fields.items():
-            if isinstance(w, QCheckBox):
+            if isinstance(w, ReplaceTable):
+                s.set(key, w.value())
+            elif isinstance(w, QCheckBox):
                 s.set(key, w.isChecked())
             elif isinstance(w, QComboBox):
                 s.set(key, w.currentData())
@@ -294,32 +343,9 @@ class SettingsPage(QWidget):
                 s.set(key, [x.strip() for x in txt.split(",") if x.strip()]
                        if isinstance(s.get(key), list) else txt)
 
-    def _tab_changed(self, idx):
-        if idx == 1:
-            self._from_form()
-            self.json.setPlainText(json.dumps(self.ctx.settings.data, indent=2, ensure_ascii=False))
-        else:
-            self._from_json()
-            self.load()
-
-    def _from_json(self) -> bool:
-        try:
-            data = json.loads(self.json.toPlainText())
-        except ValueError as exc:
-            error(self, tr("settings.bad_json", err=str(exc)))
-            return False
-        from curator.core.settings import Settings
-        self.ctx.settings.data = Settings(data, self.ctx.settings.path).data
-        return True
-
     def save(self):
         old_lang = self.ctx.settings.get("language")
-        if self.tabs.currentIndex() == 1:
-            if not self._from_json():
-                return
-            self.load()
-        else:
-            self._from_form()
+        self._from_form()
         self.ctx.settings.save()
         msg = tr("settings.saved")
         if self.ctx.settings.get("language") != old_lang:

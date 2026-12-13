@@ -452,7 +452,7 @@ There is no option to skip these confirmations, not even on the command line. Ev
 - **Security**: when the PIN is asked, **Redefine PIN**, and buttons to open the **backups** and **logs** folders.
 - **External tools**: alternative paths for `ffmpeg`, `ffprobe` and `fpcalc` (normally not needed).
 
-**All settings (JSON)** lets you edit any option (extensions, exclusions, character replacement table…). Buttons: export/import settings (without keys, PIN/PIN scope or local tool paths), **Export library** (full JSON or CSV) and **Import library** (valid local paths only). The format is described in [DATA_FORMAT.md](DATA_FORMAT.md).
+Every option is in the form itself, including extensions, exclusions, maximum name length and the character replacement table. Buttons: export/import settings (without keys, PIN/PIN scope or local tool paths), **Export library** (full JSON or CSV) and **Import library** (valid local paths only). The format is described in [DATA_FORMAT.md](DATA_FORMAT.md).
 
 The interface also remembers the list's sort order, the expanded views and the volume.
 

@@ -452,7 +452,7 @@ No existe ninguna opción para omitir estas confirmaciones, ni siquiera en la l�
 - **Seguridad**: cuándo se pide el PIN, **Redefinir PIN** y botones para abrir las carpetas de **copias** y **registros**.
 - **Herramientas externas**: rutas alternativas para `ffmpeg`, `ffprobe` y `fpcalc` (normalmente no hace falta).
 
-**Todos los ajustes (JSON)** permite editar cualquier opción (extensiones, exclusiones, tabla de sustitución de caracteres…). Botones: exportar/importar ajustes (sin claves, PIN/alcance del PIN ni rutas locales de herramientas), **Exportar biblioteca** (JSON completo o CSV) e **Importar biblioteca** (solo rutas locales válidas). El formato se describe en [FORMATO_DE_DATOS.md](FORMATO_DE_DATOS.md).
+Todas las opciones están en el propio formulario, incluidas extensiones, exclusiones, longitud máxima de nombres y la tabla de sustitución de caracteres. Botones: exportar/importar ajustes (sin claves, PIN/alcance del PIN ni rutas locales de herramientas), **Exportar biblioteca** (JSON completo o CSV) e **Importar biblioteca** (solo rutas locales válidas). El formato se describe en [FORMATO_DE_DATOS.md](FORMATO_DE_DATOS.md).
 
 La interfaz también recuerda el orden de la lista, las vistas expandidas y el volumen.
 
