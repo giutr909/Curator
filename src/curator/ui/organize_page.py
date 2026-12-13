@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 from curator.core import exchange, organizer
 from curator.core.organizer import Plan, Scope
 from curator.i18n import tr
-from curator.ui.common import FitTabs, GripSplitter, Task, error, info, open_in_explorer, polish_view
+from curator.ui.common import FitTabs, GripSplitter, Task, error, info, open_folder, open_in_explorer, polish_view
 from curator.ui.dialogs import ScopeWidget
 from curator.ui.pages import Context, _btn, run_plan
 
@@ -667,7 +667,7 @@ class OrganizePage(QWidget):
             return
         m = QMenu(self)
         if os.path.isdir(path):
-            m.addAction(tr("menu.open_folder"), lambda: os.startfile(path))  # type: ignore[attr-defined]
+            m.addAction(tr("menu.open_folder"), lambda: open_folder(path))
         else:
             m.addAction(tr("menu.play"), lambda: self.ctx.play(path))
             m.addAction(tr("menu.show_in_explorer"), lambda: open_in_explorer(path))

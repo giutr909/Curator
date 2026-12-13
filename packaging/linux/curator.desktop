@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Curator
+GenericName=Audio library organiser
+GenericName[pt_BR]=Organizador de biblioteca de áudio
+GenericName[es]=Organizador de biblioteca de audio
+Comment=Audio library analyser, duplicate finder and organiser
+Comment[pt_BR]=Analisa, encontra duplicatas e organiza sua biblioteca de áudio
+Comment[es]=Analiza, encuentra duplicados y organiza su biblioteca de audio
+Exec=curator %F
+Icon=curator
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+Keywords=music;audio;flac;mp3;duplicates;tags;library;
+StartupWMClass=Curator

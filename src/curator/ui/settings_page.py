@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from curator.core import exchange
 from curator.core.paths import find_tool
 from curator.i18n import LANGUAGES, tr
-from curator.ui.common import error, info
+from curator.ui.common import error, info, open_folder
 
 
 class ReplaceTable(QWidget):
@@ -294,11 +294,11 @@ class SettingsPage(QWidget):
 
     def _open_backups(self):
         from curator.core import safety
-        os.startfile(str(safety.backup_dir()))  # type: ignore[attr-defined]
+        open_folder(str(safety.backup_dir()))
 
     def _open_logs(self):
         from curator.core import safety
-        os.startfile(str(safety.log_dir()))  # type: ignore[attr-defined]
+        open_folder(str(safety.log_dir()))
 
     def _tools(self):
         g, f = self._box(tr("settings.tools"))
