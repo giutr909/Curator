@@ -23,7 +23,7 @@ from curator.core.scanner import scan
 from curator.core.settings import Settings
 from curator.i18n import tr
 from curator.ui.common import (
-    ConfirmDialog, GripSplitter, SafeTextBrowser, Task, WaveformView, copyable_table, error, esc_html,
+    ConfirmDialog, FitScroll, GripSplitter, SafeTextBrowser, Task, WaveformView, copyable_table, error, esc_html,
     fmt_dur, fmt_size, info, menu_button, open_in_explorer, polish_view, safe_href,
 )
 from curator.ui.dialogs import MetadataDialog, PropertiesDialog, ScopeWidget, lossy_explanation
@@ -1183,7 +1183,7 @@ class OnlinePage(QWidget):
         bar.addWidget(self.stop)
         s1.addLayout(bar)
         self.split = GripSplitter(Qt.Vertical)
-        self.split.addWidget(step1)
+        self.split.addWidget(FitScroll(step1))     # scrolls when squeezed, never grows into empty space
         lay.addWidget(self.split, 1)
 
         # step 2: review and apply
@@ -1228,6 +1228,7 @@ class OnlinePage(QWidget):
         act.addWidget(self.apply_btn)
         s2.addLayout(act)
         self.split.addWidget(step2)
+        self.split.setStretchFactor(0, 0)
         self.split.setStretchFactor(1, 1)
         self.artist = SafeTextBrowser()
         self.artist.setOpenExternalLinks(True)

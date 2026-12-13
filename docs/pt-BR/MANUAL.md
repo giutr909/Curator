@@ -452,7 +452,7 @@ Não existe opção para pular essas confirmações, nem na linha de comando. A 
 - **Segurança**: quando o PIN é pedido, **Redefinir PIN** e botões para abrir as pastas de **backups** e **logs**.
 - **Ferramentas externas**: caminhos alternativos para `ffmpeg`, `ffprobe` e `fpcalc` (normalmente desnecessário).
 
-**Todas as configurações (JSON)** permite editar qualquer opção (extensões, exclusões, tabela de substituição de caracteres…). Botões: exportar/importar configurações (sem chaves, PIN/escopo do PIN nem caminhos locais de ferramentas), **Exportar biblioteca** (JSON completo ou CSV) e **Importar biblioteca** (somente caminhos locais válidos). O formato está descrito em [FORMATO_DE_DADOS.md](FORMATO_DE_DADOS.md).
+Todas as opções ficam no próprio formulário, incluindo extensões, exclusões, tamanho máximo de nomes e a tabela de substituição de caracteres. Botões: exportar/importar configurações (sem chaves, PIN/escopo do PIN nem caminhos locais de ferramentas), **Exportar biblioteca** (JSON completo ou CSV) e **Importar biblioteca** (somente caminhos locais válidos). O formato está descrito em [FORMATO_DE_DADOS.md](FORMATO_DE_DADOS.md).
 
 A interface também lembra a ordenação da lista, as visualizações expandidas e o volume.
 

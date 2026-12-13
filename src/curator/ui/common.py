@@ -7,11 +7,11 @@ import os
 import traceback
 from typing import Any, Callable
 
-from PySide6.QtCore import QObject, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QHeaderView, QLabel, QLineEdit, QMessageBox, QSplitter,
-    QSplitterHandle, QTableWidget, QTableWidgetItem, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
+    QCheckBox, QDialog, QDialogButtonBox, QFrame, QHeaderView, QLabel, QLineEdit, QMessageBox, QScrollArea,
+    QSplitter, QSplitterHandle, QTabWidget, QTableWidget, QTableWidgetItem, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
 )
 
 from curator.core.actions import Summary, same_word
@@ -480,6 +480,84 @@ class GripSplitter(QSplitter):
 
     def createHandle(self):
         return _GripHandle(self.orientation(), self)
+
+
+QWIDGETSIZE_MAX = 16777215
+
+
+class FitScroll(QScrollArea):
+    """Holds a form above a splitter. Squeezed, it scrolls instead of crushing
+    its widgets; with ``fit`` it never grows taller than its content, so the
+    splitter (and a growing window) hand the extra room to the pane below
+    instead of to empty space."""
+
+    fit_changed = Signal()
+
+    def __init__(self, content: QWidget, fit: bool = True, parent=None):
+        super().__init__(parent)
+        self.fit = fit
+        self.setWidget(content)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        content.installEventFilter(self)
+        self._refit()
+
+    def content_height(self) -> int:
+        w = self.widget()
+        width = max(1, self.viewport().width())
+        h = w.heightForWidth(width) if w.hasHeightForWidth() else -1     # includes a group box's title
+        return max(h, w.minimumSizeHint().height()) if h > 0 else w.sizeHint().height()
+
+    def wanted_height(self) -> int:
+        """Tallest useful height, or QWIDGETSIZE_MAX when the content can use any room."""
+        if not self.fit:
+            return QWIDGETSIZE_MAX
+        return self.content_height() + 2 * self.frameWidth()
+
+    def _refit(self):
+        h = self.wanted_height()
+        if h != self.maximumHeight():
+            self.setMaximumHeight(h)
+            self.fit_changed.emit()
+
+    def eventFilter(self, obj, e):
+        if obj is self.widget() and e.type() in (QEvent.LayoutRequest, QEvent.Show, QEvent.Hide):
+            self._refit()
+        return False
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if e.oldSize().width() != e.size().width():     # wrapped text changes height with width
+            self._refit()
+
+
+class FitTabs(QTabWidget):
+    """Tab widget of FitScroll pages: never taller than the current page needs."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.currentChanged.connect(lambda *_: self._refit())
+
+    def add_page(self, content: QWidget, label: str, fit: bool = True) -> FitScroll:
+        page = FitScroll(content, fit)
+        page.fit_changed.connect(self._refit)
+        self.addTab(page, label)
+        self._refit()
+        return page
+
+    def _refit(self):
+        page = self.currentWidget()
+        if not isinstance(page, FitScroll) or not page.fit:
+            self.setMaximumHeight(QWIDGETSIZE_MAX)
+            return
+        chrome = self.tabBar().sizeHint().height() + 2 * self.style().pixelMetric(
+            self.style().PixelMetric.PM_DefaultFrameWidth, None, self) + 2
+        self.setMaximumHeight(page.wanted_height() + chrome)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._refit()
 
 
 MENU_BUTTON_STYLE = (
