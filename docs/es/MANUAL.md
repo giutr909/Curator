@@ -36,6 +36,12 @@ Curator analiza bibliotecas de audio, encuentra duplicados, consulta los datos e
 
 FFmpeg (todos los formatos de audio) y `fpcalc` (huella acústica de AcoustID) vienen incluidos — no hay que instalar nada más.
 
+**Linux — paquete Debian** (`curator_<versión>_amd64.deb`, Ubuntu 22.04+ / Debian 12+ y derivados): instálelo con `sudo apt install ./curator_<versión>_amd64.deb`. `apt` instala también FFmpeg y `fpcalc` (`libchromaprint-tools`) de la distribución. Curator aparece en el menú de aplicaciones, y `curator` / `curator-cli` pueden ejecutarse en la terminal. Para desinstalar: `sudo apt remove curator`.
+
+**Linux — portátil** (`Curator-<versión>-linux-amd64.tar.gz`, cualquier distribución x64 con glibc 2.35+): extraiga y ejecute `Curator/Curator`. FFmpeg y `fpcalc` no vienen incluidos: instálelos desde su distribución (por ejemplo, `sudo apt install ffmpeg libchromaprint-tools`). Como en Windows, un archivo vacío `portable.txt` junto al programa guarda todos los datos en la subcarpeta `data`.
+
+En Linux, donde este manual habla del *Explorador* o de la *Papelera*, entienda el gestor de archivos y la Papelera de su escritorio.
+
 En el primer uso aparecen los términos de uso; al aceptarlos se abre la ventana principal.
 
 ## 2. La ventana principal
@@ -55,7 +61,7 @@ En el primer uso aparecen los términos de uso; al aceptarlos se abre la ventana
 **Menú Ver:**
 - **Lista de biblioteca expandida** (**F11**): muestra solo la lista — con búsqueda, filtros y orden — y el reproductor; las carpetas y los detalles se ocultan. F11 de nuevo (o **Mostrar detalles**) vuelve a la vista normal. La pestaña **Organizar** tiene el mismo tipo de botón (**Expandir lista**) sobre la tabla del plan.
 - **Ajustar las áreas:** la barra con un asa entre dos áreas (por ejemplo, la lista y la forma de onda, los dos pasos de la Consulta en línea o las dos tablas del Historial) puede arrastrarse para dar más espacio a un lado; se resalta bajo el ratón.
-- **Tema**: *Seguir a Windows* (predeterminado; cambia cuando Windows alterna entre claro y oscuro), *Claro* u *Oscuro*. También en *Ajustes › General › Tema*.
+- **Tema**: *Seguir a Windows* (predeterminado; cambia cuando Windows alterna entre claro y oscuro — en Linux, sigue la preferencia clara/oscura del escritorio), *Claro* u *Oscuro*. También en *Ajustes › General › Tema*.
 
 ![Tema oscuro](../images/es/library_dark.png)
 
@@ -458,7 +464,7 @@ La interfaz también recuerda el orden de la lista, las vistas expandidas y el v
 
 ## 17. Línea de comandos
 
-`curator-cli.exe` está en la carpeta del programa.
+`curator-cli.exe` está en la carpeta del programa. En Linux, el paquete `.deb` instala el comando `curator-cli`; en el `.tar.gz` portátil es `Curator/curator-cli`.
 
 ```
 curator-cli scan [CARPETAS/ARCHIVOS…] [--force]
@@ -483,8 +489,9 @@ Los comandos que modifican archivos solo **generan planes**; `apply` muestra las
 
 ## 18. Dónde se guardan los datos y privacidad
 
-- Instalado: `%LOCALAPPDATA%\curator\` (catálogo SQLite, historial, caché y ajustes).
-- Portátil: subcarpeta `data` junto a `Curator.exe`.
+- Instalado (Windows): `%LOCALAPPDATA%\curator\` (catálogo SQLite, historial, caché y ajustes).
+- Linux: `~/.local/share/curator/` (catálogo, historial y ajustes) y `~/.cache/curator/` (caché).
+- Portátil: subcarpeta `data` junto a `Curator.exe` (o a `Curator`, en Linux).
 - Otra carpeta: defina la variable de entorno `CURATOR_HOME`.
 - En la misma carpeta: `backups\` (copias diarias del catálogo) y `logs\` (informes de error, útiles al reportar un problema).
 

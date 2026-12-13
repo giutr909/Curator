@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Offline-first audio library analyser, 4-level duplicate finder, fake lossless detector and folder organiser.</strong><br>
-  Free software (GPL-3.0-or-later) for Windows x64, designed for Linux and macOS.
+  Free software (GPL-3.0-or-later) for Windows x64 and Linux x64 (Ubuntu/Debian), designed for macOS.
 </p>
 
 <p align="center">
@@ -28,12 +28,14 @@
 
 > **Nothing changes on disk without your consent.** Every action — organising, moving, copying, quarantining, sending to the Recycle Bin, deleting or rewriting tags — first produces a reviewable plan and then asks for your confirmation with the full list of affected files, including companion files (covers, `.lrc`, `.cue`, `.txt`) and empty folders to be removed. There is no option to skip it, not even on the command line.
 
+> **New: Linux release.** Curator 1.0.1 is now available for Linux as a `.deb` package (Ubuntu 22.04+ / Debian 12+) and a portable `.tar.gz` — see [Platforms & installation](#platforms--installation).
+>
 > **Version 1.0.0 — first stable release.** Full security hardening: imported settings never overwrite local executable paths (`ffmpeg`, `ffprobe`, `fpcalc`) or the deletion PIN; track tags and online snippets are strictly HTML-escaped and external/UNC resource loading is blocked; imported libraries reject URLs/protocols and FFmpeg/ffprobe are locked to local protocols; confirmation is complete in both GUI and CLI. See the [CHANGELOG](CHANGELOG.md).
 
 Curator has two parts:
 
-- a **desktop application** (`Curator.exe`) with a shared player on every tab, waveform, whole-file spectrogram, 4-level duplicate finder, folder organiser, library diagnosis and optional online metadata check;
-- a **command-line tool** (`curator-cli.exe`) for batch scanning, duplicate reports, diagnosis, plan generation, confirmed execution and undo.
+- a **desktop application** (`Curator.exe` on Windows, `curator` on Linux) with a shared player on every tab, waveform, whole-file spectrogram, 4-level duplicate finder, folder organiser, library diagnosis and optional online metadata check;
+- a **command-line tool** (`curator-cli.exe` / `curator-cli`) for batch scanning, duplicate reports, diagnosis, plan generation, confirmed execution and undo.
 
 ## Overview
 
@@ -47,7 +49,7 @@ Curator has two parts:
 | **Online check** | Off by default. MusicBrainz, AcoustID (`fpcalc 1.6.2`), Cover Art Archive, Discogs and Wikipedia — two-step review, editable suggestions, local SQLite cache, HTTPS-only to trusted hosts |
 | **Safety** | Mandatory confirmation (GUI & CLI), 4-digit deletion PIN (PBKDF2-SHA256), DPAPI-encrypted API keys, incremental saves every 0.5 s, resumable scans, daily catalogue backups |
 | **Open data** | Local SQLite catalogue (WAL), documented JSON (`curator-library` with JSON Schema in [`schemas/`](schemas/)), plans (`curator-plan`), settings JSON and spreadsheet CSV |
-| **Platforms** | **Windows 10/11 x64** (installer & portable with bundled FFmpeg/fpcalc) · **Linux** and **macOS** run from source (`PySide6` + system FFmpeg/fpcalc); native packages planned |
+| **Platforms** | **Windows 10/11 x64** (installer & portable with bundled FFmpeg/fpcalc) · **Linux x64** (`.deb` for Ubuntu 22.04+ / Debian 12+ and portable `.tar.gz`, with system FFmpeg/fpcalc) · **macOS** runs from source; `.dmg` planned |
 | **UI languages** | Português (Brasil) · English · Español |
 | **Licence** | [GPL-3.0-or-later](LICENSE) · [Terms of use](TERMS_OF_USE.md) |
 
@@ -115,7 +117,7 @@ Curator runs locally on your computer with **no server, no accounts and no telem
 
 - **Offline by default:** nothing leaves your computer until you explicitly enable online lookups. When enabled, only HTTPS connections to a fixed allow-list of trusted hosts (`musicbrainz.org`, `acoustid.org`, `discogs.com`, `coverartarchive.org`, `archive.org`, `wikipedia.org`, `wikimedia.org`) are permitted, with response size limits and no personal data sent.
 - **Local-only decoding:** FFmpeg and ffprobe accept real local files only and run with `-protocol_whitelist file,pipe` / `file`, preventing any network access even from imported libraries or crafted files.
-- **Protected secrets & PIN:** optional AcoustID/Discogs keys are encrypted on disk via Windows DPAPI and redacted from logs; the 4-digit deletion PIN is stored only as a salted PBKDF2-SHA256 hash; neither keys, PIN settings nor local executable paths are exported or overwritten by imported settings.
+- **Protected secrets & PIN:** optional AcoustID/Discogs keys are encrypted on disk via Windows DPAPI (on Linux, protected by your user folder's permissions) and redacted from logs; the 4-digit deletion PIN is stored only as a salted PBKDF2-SHA256 hash; neither keys, PIN settings nor local executable paths are exported or overwritten by imported settings.
 - **Safe HTML rendering:** all tags, filenames and online snippets are HTML-escaped, links allow only `http://`/`https://`, and the detail panel blocks external and SMB/UNC resource loading.
 
 Full security model: [docs/en/SECURITY.md](docs/en/SECURITY.md) · Reporting a vulnerability: [SECURITY.md](SECURITY.md)
@@ -125,13 +127,25 @@ Full security model: [docs/en/SECURITY.md](docs/en/SECURITY.md) · Reporting a v
 ### Windows 10 / 11 (x64)
 Download from [Releases](https://github.com/giutr909/Curator/releases):
 
-- **Installer:** `Curator-1.0.0-win64-setup.exe` — installs Curator in Portuguese, English or Spanish.
-- **Portable:** `Curator-1.0.0-win64-portable.zip` — no installation needed; extract and run `Curator.exe` (settings, catalogue and logs stay in `./data` next to the executable).
+- **Installer:** `Curator-1.0.1-win64-setup.exe` — installs Curator in Portuguese, English or Spanish.
+- **Portable:** `Curator-1.0.1-win64-portable.zip` — no installation needed; extract and run `Curator.exe` (settings, catalogue and logs stay in `./data` next to the executable).
 
 Both packages ship **FFmpeg 9.1** and **fpcalc 1.6.2** (SHA-256 verified during build). Nothing else needs to be installed.
 
-### Linux & macOS
-The core (`src/curator/core/`) and Qt 6 interface (`PySide6`) are cross-platform and run from source on Linux (Ubuntu/Debian and derivatives) and macOS with Python 3.11+ and system `ffmpeg` / `chromaprint` (`fpcalc`). Native packages (`.deb` / AppImage / `.dmg`) are planned.
+### Linux (x64)
+Download from [Releases](https://github.com/giutr909/Curator/releases):
+
+- **Debian package:** `curator_1.0.1_amd64.deb` — for Ubuntu 22.04+, Debian 12+ and derivatives (Linux Mint, Pop!_OS, elementary OS…). Install with
+  ```bash
+  sudo apt install ./curator_1.0.1_amd64.deb
+  ```
+  `apt` also installs the dependencies, including the distribution's **FFmpeg** and **fpcalc** (`libchromaprint-tools`). Curator appears in the applications menu; `curator` and `curator-cli` are available in the terminal. Remove with `sudo apt remove curator`.
+- **Portable:** `Curator-1.0.1-linux-amd64.tar.gz` — any x64 distribution with glibc 2.35+. Extract and run `Curator/Curator`. FFmpeg and fpcalc are not bundled: install them from your distribution (e.g. `sudo apt install ffmpeg libchromaprint-tools`). To keep settings, catalogue and logs next to the program, create an empty `portable.txt` file beside `Curator`.
+
+Settings, catalogue and logs live in `~/.local/share/curator/` (cache in `~/.cache/curator/`).
+
+### macOS
+The core (`src/curator/core/`) and Qt 6 interface (`PySide6`) are cross-platform and run from source on macOS with Python 3.11+ and `ffmpeg` / `chromaprint` (`fpcalc`) from Homebrew. A `.dmg` package is planned.
 
 ## Quick start & command line
 
@@ -161,6 +175,15 @@ python -m venv .venv
 .venv\Scripts\python -m curator          # desktop app
 .venv\Scripts\python -m pytest           # test suite
 .venv\Scripts\python scripts\build.py    # PyInstaller bundle + portable zip + Inno Setup installer
+```
+
+Linux packages (`.deb` + `.tar.gz`) are built inside an Ubuntu 22.04 container, so they run on Ubuntu 22.04+ / Debian 12+:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_linux.ps1   # from Windows, through Docker
+```
+```bash
+python3 scripts/build_deb.py                                       # directly on Ubuntu/Debian
 ```
 
 ## Documentation

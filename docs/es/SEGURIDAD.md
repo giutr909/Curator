@@ -21,14 +21,14 @@ Curator se ejecuta íntegramente en su computadora. **No tiene servidor, cuentas
 
 Todos los datos quedan en su carpeta de usuario:
 
-| Qué | Dónde (instalado) | Dónde (portátil) |
-|---|---|---|
-| Ajustes (`settings.json`) | `%LOCALAPPDATA%\curator\` | `data\` junto a `Curator.exe` |
-| Catálogo (`library.sqlite`), con la caché de las consultas en línea | `%LOCALAPPDATA%\curator\` | `data\` |
-| Copias de seguridad del catálogo | `%LOCALAPPDATA%\curator\backups\` | `data\backups\` |
-| Registro de errores | `%LOCALAPPDATA%\curator\logs\` | `data\logs\` |
+| Qué | Dónde (Windows, instalado) | Dónde (Linux) | Dónde (portátil) |
+|---|---|---|---|
+| Ajustes (`settings.json`) | `%LOCALAPPDATA%\curator\` | `~/.local/share/curator/` | `data\` junto a `Curator.exe` / `Curator` |
+| Catálogo (`library.sqlite`), con la caché de las consultas en línea | `%LOCALAPPDATA%\curator\` | `~/.local/share/curator/` | `data\` |
+| Copias de seguridad del catálogo | `%LOCALAPPDATA%\curator\backups\` | `~/.local/share/curator/backups/` | `data\backups\` |
+| Registro de errores | `%LOCALAPPDATA%\curator\logs\` | `~/.local/share/curator/logs/` | `data\logs\` |
 
-Estas carpetas están protegidas por los permisos normales de Windows: otros usuarios de la computadora no pueden leerlas.
+En Windows, estas carpetas están protegidas por los permisos normales del sistema: otros usuarios de la computadora no pueden leerlas. En Linux siguen los permisos de su carpeta personal (privada para su usuario en las instalaciones actuales de Ubuntu y Debian; compruébelo con `ls -ld ~` si otras personas usan la computadora).
 
 ## 2. Protección de sus archivos de música
 

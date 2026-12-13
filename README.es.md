@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Analizador de bibliotecas de audio offline-first, buscador de duplicados en 4 niveles, detector de falso lossless y organizador de carpetas.</strong><br>
-  Software libre (GPL-3.0-or-later) para Windows x64, diseñado para Linux y macOS.
+  Software libre (GPL-3.0-or-later) para Windows x64 y Linux x64 (Ubuntu/Debian), diseñado para macOS.
 </p>
 
 <p align="center">
@@ -28,12 +28,14 @@
 
 > **Nada cambia en el disco sin su autorización.** Toda acción — organizar, mover, copiar, poner en cuarentena, enviar a la Papelera, eliminar o reescribir etiquetas — genera primero un plan revisable y luego pide su confirmación con la lista completa de archivos afectados, incluidos los archivos acompañantes (portadas, `.lrc`, `.cue`, `.txt`) y las carpetas vacías que se eliminarán. No existe ninguna opción para saltarla, ni siquiera en la línea de comandos.
 
+> **Novedad: versión para Linux.** Curator 1.0.1 ya está disponible para Linux como paquete `.deb` (Ubuntu 22.04+ / Debian 12+) y `.tar.gz` portátil — vea [Plataformas e instalación](#plataformas-e-instalación).
+>
 > **Versión 1.0.0 — primera versión estable.** Endurecimiento completo de seguridad: los ajustes importados nunca sobrescriben las rutas de ejecutables locales (`ffmpeg`, `ffprobe`, `fpcalc`) ni el PIN de borrado; las etiquetas y fragmentos en línea se escapan en HTML y se bloquea la carga de recursos externos/UNC; las bibliotecas importadas rechazan URLs/protocolos y FFmpeg/ffprobe se restringen a protocolos locales; confirmación completa en interfaz y CLI. Vea el [CHANGELOG](CHANGELOG.md).
 
 Curator tiene dos partes:
 
-- una **aplicación de escritorio** (`Curator.exe`) con reproductor compartido en todas las pestañas, forma de onda, espectrograma del archivo completo, buscador de duplicados en 4 niveles, organizador de carpetas, diagnóstico de la biblioteca y consulta en línea opcional;
-- una **herramienta de línea de comandos** (`curator-cli.exe`) para análisis por lotes, informes de duplicados, diagnóstico, generación de planes, ejecución confirmada y deshacer.
+- una **aplicación de escritorio** (`Curator.exe` en Windows, `curator` en Linux) con reproductor compartido en todas las pestañas, forma de onda, espectrograma del archivo completo, buscador de duplicados en 4 niveles, organizador de carpetas, diagnóstico de la biblioteca y consulta en línea opcional;
+- una **herramienta de línea de comandos** (`curator-cli.exe` / `curator-cli`) para análisis por lotes, informes de duplicados, diagnóstico, generación de planes, ejecución confirmada y deshacer.
 
 ## Resumen
 
@@ -47,7 +49,7 @@ Curator tiene dos partes:
 | **Consulta en línea** | Desactivada por defecto. MusicBrainz, AcoustID (`fpcalc 1.6.2`), Cover Art Archive, Discogs y Wikipedia — revisión en dos pasos, sugerencias editables, caché local SQLite, solo HTTPS hacia servidores de confianza |
 | **Seguridad** | Confirmación obligatoria (GUI y CLI), PIN de 4 dígitos para eliminaciones (PBKDF2-SHA256), claves de API cifradas con DPAPI, guardado cada 0,5 s, reanudación de análisis y copias diarias del catálogo |
 | **Datos abiertos** | Catálogo local en SQLite (WAL), JSON documentado (`curator-library` con JSON Schema en [`schemas/`](schemas/)), planes (`curator-plan`), ajustes en JSON y CSV para hojas de cálculo |
-| **Plataformas** | **Windows 10/11 x64** (instalador y portátil con FFmpeg/fpcalc integrados) · **Linux** y **macOS** desde el código fuente (`PySide6` + FFmpeg/fpcalc del sistema); paquetes nativos previstos |
+| **Plataformas** | **Windows 10/11 x64** (instalador y portátil con FFmpeg/fpcalc integrados) · **Linux x64** (`.deb` para Ubuntu 22.04+ / Debian 12+ y `.tar.gz` portátil, con FFmpeg/fpcalc del sistema) · **macOS** desde el código fuente; `.dmg` previsto |
 | **Idiomas** | Português (Brasil) · English · Español |
 | **Licencia** | [GPL-3.0-or-later](LICENSE) · [Términos de uso](TERMS_OF_USE.md) |
 
@@ -115,7 +117,7 @@ Curator funciona localmente en su computadora, **sin servidor, sin cuentas y sin
 
 - **Offline por defecto:** nada sale de su equipo hasta que active la consulta en línea. Al activarla, solo se permiten conexiones HTTPS hacia una lista fija de servidores de confianza (`musicbrainz.org`, `acoustid.org`, `discogs.com`, `coverartarchive.org`, `archive.org`, `wikipedia.org`, `wikimedia.org`), con límite de tamaño y sin envío de datos personales.
 - **Decodificación estrictamente local:** FFmpeg y ffprobe aceptan solo archivos locales reales y se ejecutan con `-protocol_whitelist file,pipe` / `file`, impidiendo cualquier acceso a internet incluso desde bibliotecas importadas o archivos manipulados.
-- **Claves y PIN protegidos:** las claves opcionales (AcoustID/Discogs) se cifran en disco con Windows DPAPI y se eliminan de los registros; el PIN de 4 dígitos se guarda solo como hash PBKDF2-SHA256 con sal; ni claves, ni PIN/alcance, ni rutas locales de herramientas se exportan ni se modifican al importar ajustes.
+- **Claves y PIN protegidos:** las claves opcionales (AcoustID/Discogs) se cifran en disco con Windows DPAPI (en Linux, protegidas por los permisos de su carpeta de usuario) y se eliminan de los registros; el PIN de 4 dígitos se guarda solo como hash PBKDF2-SHA256 con sal; ni claves, ni PIN/alcance, ni rutas locales de herramientas se exportan ni se modifican al importar ajustes.
 - **Visualización HTML segura:** todas las etiquetas, nombres de archivo y fragmentos en línea se escapan en HTML, los enlaces solo admiten `http://`/`https://` y el panel de detalles bloquea la carga de recursos externos o SMB/UNC.
 
 Modelo de seguridad completo: [docs/es/SEGURIDAD.md](docs/es/SEGURIDAD.md) · Informar vulnerabilidades: [SECURITY.md](SECURITY.md)
@@ -125,13 +127,25 @@ Modelo de seguridad completo: [docs/es/SEGURIDAD.md](docs/es/SEGURIDAD.md) · In
 ### Windows 10 / 11 (x64)
 Descargue desde [Releases](https://github.com/giutr909/Curator/releases):
 
-- **Instalador:** `Curator-1.0.0-win64-setup.exe` — instala Curator en portugués, inglés o español.
-- **Portátil:** `Curator-1.0.0-win64-portable.zip` — sin instalación; extraiga y ejecute `Curator.exe` (ajustes, catálogo y registros quedan en `./data` junto al ejecutable).
+- **Instalador:** `Curator-1.0.1-win64-setup.exe` — instala Curator en portugués, inglés o español.
+- **Portátil:** `Curator-1.0.1-win64-portable.zip` — sin instalación; extraiga y ejecute `Curator.exe` (ajustes, catálogo y registros quedan en `./data` junto al ejecutable).
 
 Ambos paquetes incluyen **FFmpeg 9.1** y **fpcalc 1.6.2** (verificados por SHA-256 durante la compilación). No hace falta instalar nada más.
 
-### Linux y macOS
-El núcleo (`src/curator/core/`) y la interfaz Qt 6 (`PySide6`) son multiplataforma y se ejecutan desde el código fuente en Linux (Ubuntu/Debian y derivados) y macOS con Python 3.11+ y `ffmpeg` / `chromaprint` (`fpcalc`) del sistema. Los paquetes nativos (`.deb` / AppImage / `.dmg`) están previstos.
+### Linux (x64)
+Descargue desde [Releases](https://github.com/giutr909/Curator/releases):
+
+- **Paquete Debian:** `curator_1.0.1_amd64.deb` — para Ubuntu 22.04+, Debian 12+ y derivados (Linux Mint, Pop!_OS, elementary OS…). Instálelo con
+  ```bash
+  sudo apt install ./curator_1.0.1_amd64.deb
+  ```
+  `apt` instala también las dependencias, incluidos **FFmpeg** y **fpcalc** (`libchromaprint-tools`) de la distribución. Curator aparece en el menú de aplicaciones; `curator` y `curator-cli` quedan disponibles en la terminal. Para desinstalar: `sudo apt remove curator`.
+- **Portátil:** `Curator-1.0.1-linux-amd64.tar.gz` — cualquier distribución x64 con glibc 2.35+. Extraiga y ejecute `Curator/Curator`. FFmpeg y fpcalc no vienen incluidos: instálelos desde su distribución (p. ej. `sudo apt install ffmpeg libchromaprint-tools`). Para guardar ajustes, catálogo y registros junto al programa, cree un archivo vacío `portable.txt` al lado de `Curator`.
+
+Los ajustes, el catálogo y los registros quedan en `~/.local/share/curator/` (caché en `~/.cache/curator/`).
+
+### macOS
+El núcleo (`src/curator/core/`) y la interfaz Qt 6 (`PySide6`) son multiplataforma y se ejecutan desde el código fuente en macOS con Python 3.11+ y `ffmpeg` / `chromaprint` (`fpcalc`) de Homebrew. Un paquete `.dmg` está previsto.
 
 ## Uso rápido y línea de comandos
 
@@ -161,6 +175,15 @@ python -m venv .venv
 .venv\Scripts\python -m curator          # aplicación de escritorio
 .venv\Scripts\python -m pytest           # pruebas
 .venv\Scripts\python scripts\build.py    # PyInstaller + ZIP portátil + instalador Inno Setup
+```
+
+Los paquetes Linux (`.deb` + `.tar.gz`) se generan dentro de un contenedor Ubuntu 22.04, para funcionar en Ubuntu 22.04+ / Debian 12+:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_linux.ps1   # desde Windows, mediante Docker
+```
+```bash
+python3 scripts/build_deb.py                                       # directamente en Ubuntu/Debian
 ```
 
 ## Documentación

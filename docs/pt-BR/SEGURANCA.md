@@ -21,14 +21,14 @@ O Curator roda inteiramente no seu computador. Ele **não tem servidor, contas d
 
 Todos os dados ficam na sua pasta de usuário:
 
-| O quê | Onde (instalado) | Onde (portátil) |
-|---|---|---|
-| Configurações (`settings.json`) | `%LOCALAPPDATA%\curator\` | `data\` ao lado do `Curator.exe` |
-| Catálogo (`library.sqlite`), com o cache das consultas online | `%LOCALAPPDATA%\curator\` | `data\` |
-| Backups do catálogo | `%LOCALAPPDATA%\curator\backups\` | `data\backups\` |
-| Registro de erros | `%LOCALAPPDATA%\curator\logs\` | `data\logs\` |
+| O quê | Onde (Windows, instalado) | Onde (Linux) | Onde (portátil) |
+|---|---|---|---|
+| Configurações (`settings.json`) | `%LOCALAPPDATA%\curator\` | `~/.local/share/curator/` | `data\` ao lado do `Curator.exe` / `Curator` |
+| Catálogo (`library.sqlite`), com o cache das consultas online | `%LOCALAPPDATA%\curator\` | `~/.local/share/curator/` | `data\` |
+| Backups do catálogo | `%LOCALAPPDATA%\curator\backups\` | `~/.local/share/curator/backups/` | `data\backups\` |
+| Registro de erros | `%LOCALAPPDATA%\curator\logs\` | `~/.local/share/curator/logs/` | `data\logs\` |
 
-Essas pastas são protegidas pelas permissões normais do Windows: outros usuários do computador não as leem.
+No Windows, essas pastas são protegidas pelas permissões normais do sistema: outros usuários do computador não as leem. No Linux, elas seguem as permissões da sua pasta pessoal (privada ao seu usuário nas instalações atuais do Ubuntu e do Debian; confira com `ls -ld ~` se outras pessoas usam o computador).
 
 ## 2. Proteção dos seus arquivos de música
 

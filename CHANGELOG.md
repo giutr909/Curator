@@ -2,6 +2,23 @@
 
 🇧🇷 Registro de alterações · 🇺🇸 Changelog · 🇪🇸 Registro de cambios
 
+## 1.0.1 · Linux — 2026-12-13
+
+**pt-BR**
+- **Primeira versão para Linux (x64).** Pacote `curator_1.0.1_amd64.deb` para Ubuntu 22.04+, Debian 12+ e derivados, com atalho no menu de aplicativos, ícone e os comandos `curator` e `curator-cli`; o FFmpeg e o fpcalc vêm da distribuição (instalados automaticamente pelo `apt`). Também há o `Curator-1.0.1-linux-amd64.tar.gz` portátil, para qualquer distribuição com glibc 2.35+.
+- *Abrir pasta*, *Mostrar no Explorador de Arquivos* e os botões que abrem as pastas de backups e de logs funcionam no Linux (usam o gerenciador de arquivos do sistema).
+- Dados no Linux: `~/.local/share/curator/` (cache em `~/.cache/curator/`).
+
+**en**
+- **First Linux release (x64).** `curator_1.0.1_amd64.deb` package for Ubuntu 22.04+, Debian 12+ and derivatives, with an applications-menu entry, icon and the `curator` and `curator-cli` commands; FFmpeg and fpcalc come from the distribution (installed automatically by `apt`). A portable `Curator-1.0.1-linux-amd64.tar.gz` is also available for any distribution with glibc 2.35+.
+- *Open folder*, *Show in File Explorer* and the buttons that open the backups and logs folders work on Linux (they use the system file manager).
+- Data on Linux: `~/.local/share/curator/` (cache in `~/.cache/curator/`).
+
+**es**
+- **Primera versión para Linux (x64).** Paquete `curator_1.0.1_amd64.deb` para Ubuntu 22.04+, Debian 12+ y derivados, con acceso en el menú de aplicaciones, icono y los comandos `curator` y `curator-cli`; FFmpeg y fpcalc vienen de la distribución (los instala `apt` automáticamente). También está el `Curator-1.0.1-linux-amd64.tar.gz` portátil, para cualquier distribución con glibc 2.35+.
+- *Abrir carpeta*, *Mostrar en el Explorador de archivos* y los botones que abren las carpetas de copias de seguridad y de registros funcionan en Linux (usan el gestor de archivos del sistema).
+- Datos en Linux: `~/.local/share/curator/` (caché en `~/.cache/curator/`).
+
 ## 1.0.1 — 2026-12-13
 
 **pt-BR**

@@ -47,7 +47,7 @@ src/curator/
 
 1. **Propuesta, luego consentimiento, luego acción.** Todo cambio es primero una `Operation` dentro de un `Plan`. `actions.apply_plan` exige un callback `confirm`, lo llama con la lista exacta de operaciones justo antes de ejecutar y no hace nada si devuelve falso. La interfaz muestra `ConfirmDialog`; la CLI exige una palabra escrita y se niega sin terminal interactivo. No existe opción para omitirlo.
 2. **Reversible por defecto.** Los movimientos y ediciones de etiquetas se registran con datos suficientes para revertirlos. La eliminación predeterminada va a la Papelera o a la carpeta de duplicados.
-3. **Núcleo independiente de la interfaz.** `core/` no importa Qt, por lo que puede reutilizarse en una futura interfaz Linux/macOS u otro front-end.
+3. **Núcleo independiente de la interfaz.** `core/` no importa Qt, por lo que puede reutilizarse en otro front-end (la misma interfaz Qt ya funciona en Windows y Linux).
 4. **Binarios externos como procesos.** FFmpeg y fpcalc se ejecutan como programas separados, nunca enlazados.
 5. **Primero sin conexión.** Las consultas en línea requieren activación; las peticiones solo identifican la aplicación.
 
@@ -78,4 +78,8 @@ Un único `PlayerBar` pertenece a la ventana principal y aparece bajo todas las 
 
 ## Porte
 
-Las rutas vienen de `platformdirs`; la Papelera de `send2trash`; Qt es multiplataforma. Solo son específicos de Windows el instalador Inno Setup y `open_in_explorer`. Una versión Linux/macOS necesita un spec de PyInstaller por sistema y un formato de paquete (AppImage/deb, dmg).
+Las rutas vienen de `platformdirs`; la Papelera de `send2trash`; Qt es multiplataforma. Abrir carpetas pasa por `ui.common.open_folder` (Explorador en Windows, `QDesktopServices` en los demás); el cifrado de las claves de API (DPAPI) solo existe en Windows.
+
+- **Windows:** `packaging/curator.spec` + `scripts/build.py` → ZIP portátil e instalador Inno Setup, con FFmpeg/fpcalc incluidos en `_internal/bin`.
+- **Linux:** el mismo spec, ejecutado por `scripts/build_deb.py` dentro de un contenedor Ubuntu 22.04 (`packaging/linux/Dockerfile`, lanzado desde Windows por `scripts/build_linux.ps1`) → `curator_<ver>_amd64.deb` (instalado en `/opt/curator`, lanzadores en `/usr/bin`, `packaging/linux/curator.desktop` e icono) y un `.tar.gz` portátil. FFmpeg y fpcalc no se incluyen: el paquete depende de `ffmpeg` y `libchromaprint-tools` de la distribución, y `paths.find_tool` los encuentra en el `PATH`. Compilar sobre glibc 2.35 mantiene los binarios compatibles con Ubuntu 22.04+ / Debian 12+.
+- **macOS:** todavía sin paquete (necesita un bundle `.app` y un `.dmg`).

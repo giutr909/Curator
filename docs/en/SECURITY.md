@@ -21,14 +21,14 @@ Curator runs entirely on your computer. It has **no server, no user accounts, no
 
 All data stays in your user folder:
 
-| What | Where (installed) | Where (portable) |
-|---|---|---|
-| Settings (`settings.json`) | `%LOCALAPPDATA%\curator\` | `data\` next to `Curator.exe` |
-| Catalogue (`library.sqlite`), including the online lookup cache | `%LOCALAPPDATA%\curator\` | `data\` |
-| Catalogue backups | `%LOCALAPPDATA%\curator\backups\` | `data\backups\` |
-| Error log | `%LOCALAPPDATA%\curator\logs\` | `data\logs\` |
+| What | Where (Windows, installed) | Where (Linux) | Where (portable) |
+|---|---|---|---|
+| Settings (`settings.json`) | `%LOCALAPPDATA%\curator\` | `~/.local/share/curator/` | `data\` next to `Curator.exe` / `Curator` |
+| Catalogue (`library.sqlite`), including the online lookup cache | `%LOCALAPPDATA%\curator\` | `~/.local/share/curator/` | `data\` |
+| Catalogue backups | `%LOCALAPPDATA%\curator\backups\` | `~/.local/share/curator/backups/` | `data\backups\` |
+| Error log | `%LOCALAPPDATA%\curator\logs\` | `~/.local/share/curator/logs/` | `data\logs\` |
 
-These folders are protected by normal Windows permissions: other users of the computer cannot read them.
+On Windows these folders are protected by normal Windows permissions: other users of the computer cannot read them. On Linux they follow your home folder's permissions (private to your user on current Ubuntu and Debian installs; check with `ls -ld ~` if others share the computer).
 
 ## 2. Protecting your music files
 
