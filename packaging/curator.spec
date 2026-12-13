@@ -22,7 +22,8 @@ for img in (ROOT / "docs" / "images").glob("*/*.png"):
 binaries = []
 # FFmpeg (exe + shared DLLs) and fpcalc, fetched by scripts/fetch_tools.py. Shipped as plain
 # data files in _internal/bin so they stay together, unmodified and replaceable.
-if TOOLS.is_dir():
+# Windows only: on Linux the .deb depends on the distribution's ffmpeg and fpcalc instead.
+if TOOLS.is_dir() and os.name == "nt":
     for f in TOOLS.iterdir():
         if f.suffix.lower() in (".exe", ".dll"):
             datas.append((str(f), "bin"))

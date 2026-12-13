@@ -420,7 +420,20 @@ def open_in_explorer(path: str) -> None:
             if os.path.isdir(folder):
                 os.startfile(folder)  # type: ignore[attr-defined]
     else:
-        subprocess.Popen(["xdg-open", os.path.dirname(path)])
+        open_folder(path if os.path.isdir(path) else os.path.dirname(path))
+
+
+def open_folder(folder: str) -> None:
+    """Open a folder in the system file manager (Windows Explorer / xdg-open)."""
+    folder = os.path.normpath(str(folder))
+    if not os.path.isdir(folder):
+        return
+    if os.name == "nt":
+        os.startfile(folder)  # type: ignore[attr-defined]
+    else:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
 
 
 def polish_view(view) -> None:
